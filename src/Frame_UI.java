@@ -6,9 +6,20 @@ import java.io.*;
 import java.util.Scanner;
 
 public class Frame_UI extends JFrame {
+    // Theme colors
+    private static final Color COLOR_DARK     = new Color(10, 64, 12);      // Main dark
+    private static final Color COLOR_MEDIUM   = new Color(129, 144, 103);   // Secondary
+    private static final Color COLOR_LIGHT    = new Color(177, 171, 134);   // Mid-light
+    private static final Color COLOR_BRIGHT   = new Color(254, 250, 224);   // Bright background
+
+    // Status colors (customized to fit theme)
+    private static final Color COLOR_ALERT    = new Color(200, 50, 50);     // Alert
+    private static final Color COLOR_WARNING  = new Color(240, 210, 80);    // Warning
+    private static final Color COLOR_SAFE     = new Color(80, 160, 80);     // Safe
+
     // Components
     JPanel pTop, pCenter, pRight;
-    JPanel centerMainPanel, topMainPanel, rightMainPanel; // แยก panel ชัดเจนไม่ซ้ำกัน
+    JPanel centerMainPanel, topMainPanel, rightMainPanel;
     JPanel topInnerP, downInnerP;
     JLabel labelP;
     JTextField textF;
@@ -22,7 +33,7 @@ public class Frame_UI extends JFrame {
     // Constructor
     Frame_UI() {
         setFrame();
-        setVisible(true);  // ต้องมีเพื่อให้ JFrame แสดง
+        setVisible(true);
     }
 
     // Set up main frame
@@ -41,17 +52,17 @@ public class Frame_UI extends JFrame {
 
         JLabel title = new JLabel("Try to find gas if you can");
         title.setFont(new Font("SF Pro Display", Font.BOLD, 28));
-        title.setForeground(Color.BLACK);
+        title.setForeground(COLOR_DARK);
 
         pTop.setPreferredSize(new Dimension(screenSize.width, screenSize.height / 5));
-        pTop.setBackground(Color.GRAY);
+        pTop.setBackground(COLOR_DARK);
         pTop.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        topMainPanel.setBackground(Color.WHITE);
+        topMainPanel.setBorder(new EmptyBorder(50, 10, 10, 10));
+        topMainPanel.setBackground(COLOR_BRIGHT);
         topMainPanel.add(title);
 
         pTop.add(topMainPanel, BorderLayout.CENTER);
-
         return pTop;
     }
 
@@ -61,11 +72,11 @@ public class Frame_UI extends JFrame {
         centerMainPanel = new JPanel();
 
         pCenter.setPreferredSize(new Dimension(screenSize.width, screenSize.height));
-        pCenter.setBackground(Color.BLUE);
+        pCenter.setBackground(COLOR_MEDIUM);
         pCenter.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
 
         centerMainPanel.setLayout(new BorderLayout());
-        centerMainPanel.setBackground(Color.WHITE);
+        centerMainPanel.setBackground(COLOR_BRIGHT);
 
         pCenter.add(centerMainPanel, BorderLayout.CENTER);
         return pCenter;
@@ -73,105 +84,99 @@ public class Frame_UI extends JFrame {
 
     // Create right panel
     public JPanel setPRight() {
-        pRight = new JPanel(new BorderLayout());
-        rightMainPanel = new JPanel(new BorderLayout());
-        topInnerP = new JPanel();
-        downInnerP = new JPanel();
-
-        labelP = new JLabel();
-        textF = new JTextField("2500");
-        button = new JButton("OK");
-
-
-        // Additional UI Panels for color bars and texts
-        JPanel colorGasP = new JPanel();
-        JPanel redP = new JPanel();
-        JPanel yellowP = new JPanel();
-        JPanel greenP = new JPanel();
-        JPanel gasText = new JPanel();
-        JPanel addDiffP = new JPanel();
-        JPanel addFileP = new JPanel();
-
-        JButton openFileB = new JButton("UPLOAD FILE");
-        JButton buttonclear = new JButton("Clear");
-        JLabel gasTitle = new JLabel("Gas Density Gradient");
-        gasTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        // Setup main right panel
+        pRight = new JPanel(new GridLayout(3,1,10,10));
         pRight.setPreferredSize(new Dimension(screenSize.width / 5, screenSize.height));
-        pRight.setBackground(Color.RED);
+        pRight.setBackground(COLOR_DARK);
         pRight.setBorder(new EmptyBorder(10, 10, 10, 10));
 
-        // Top area
-        topInnerP.setBackground(Color.WHITE);
-        topInnerP.setPreferredSize(new Dimension(screenSize.width / 5, screenSize.height / 4));
-        topInnerP.add(labelP, BorderLayout.SOUTH);
+        // ───── TOP ─────
+        topInnerP = new JPanel(new BorderLayout());
+        topInnerP.setBackground(COLOR_BRIGHT);
+        topInnerP.setPreferredSize(new Dimension(screenSize.width / 5, screenSize.height / 6));
 
 
-        // Center area - color bars and labels
-        rightMainPanel.setLayout(new BoxLayout(rightMainPanel, BoxLayout.Y_AXIS));
-        rightMainPanel.setBackground(Color.WHITE);
-        rightMainPanel.setPreferredSize(new Dimension(screenSize.width / 5, screenSize.height / 4));
-        rightMainPanel.setBorder(new EmptyBorder(0, 10, 10, 10));
+        labelP = new JLabel("Status", SwingConstants.CENTER);
+        labelP.setFont(new Font("SansSerif", Font.BOLD, 16));
+        labelP.setForeground(COLOR_DARK);
+        topInnerP.add(labelP, BorderLayout.CENTER);
 
-        colorGasP.setLayout(new BoxLayout(colorGasP, BoxLayout.X_AXIS));
-        colorGasP.setBorder(new EmptyBorder(50, 10, 0, 10));
+        // ───── CENTER ─────
+        rightMainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        rightMainPanel.setBackground(COLOR_BRIGHT);
+        rightMainPanel.setBorder(new EmptyBorder(15, 10, 15, 10));
 
-        gasText.setBorder(new EmptyBorder(0, 10, 50, 10));
-        gasText.setLayout(new BoxLayout(gasText, BoxLayout.X_AXIS));
-        gasText.add(new Label(" gas = 0% "));
-        gasText.add(new Label(" gas < 50% "));
-        gasText.add(new Label(" gas >= 50% "));
 
-        // Color bars with fixed size and colors
-        redP.setBackground(Color.RED);
-        redP.setPreferredSize(new Dimension(200, 10));
+        JPanel colorGasP = new JPanel();
+        colorGasP.setLayout(new BoxLayout(colorGasP,BoxLayout.X_AXIS));
+        colorGasP.setBackground(COLOR_BRIGHT);
+        colorGasP.setBorder(new EmptyBorder(10, 0, 0, 0));
 
-        yellowP.setBackground(Color.YELLOW);
-        yellowP.setPreferredSize(new Dimension(200, 10));
-
-        greenP.setBackground(Color.GREEN);
-        greenP.setPreferredSize(new Dimension(200, 10));
+        JPanel redP = new JPanel();
+        redP.setBackground(COLOR_ALERT);
+        redP.setPreferredSize(new Dimension(90,30));
+        JPanel yellowP = new JPanel();
+        yellowP.setBackground(COLOR_WARNING);
+        yellowP.setPreferredSize(new Dimension(90,30));
+        JPanel greenP = new JPanel();
+        greenP.setBackground(COLOR_SAFE);
+        greenP.setPreferredSize(new Dimension(90,30));
 
         colorGasP.add(redP);
         colorGasP.add(yellowP);
         colorGasP.add(greenP);
+        redP.add(new JLabel("gas = 0%", SwingConstants.CENTER));
+        yellowP.add(new JLabel("gas < 50%", SwingConstants.CENTER));
+        greenP.add(new JLabel("gas ≥ 50%", SwingConstants.CENTER));
 
-        rightMainPanel.add(gasTitle);
         rightMainPanel.add(colorGasP);
-        rightMainPanel.add(gasText);
 
-        // Bottom area - input and buttons
-        downInnerP.setLayout(new BorderLayout());
-        downInnerP.setPreferredSize(new Dimension(screenSize.width / 5, screenSize.height / 3));
+        // ───── BOTTOM ─────
+        downInnerP = new JPanel();
+        downInnerP.setLayout(new BoxLayout(downInnerP, BoxLayout.Y_AXIS));
+        downInnerP.setBackground(COLOR_BRIGHT);
         downInnerP.setBorder(new EmptyBorder(10, 10, 10, 10));
 
-        textF.setPreferredSize(new Dimension(downInnerP.getWidth(), 30));
 
+        textF = new JTextField("2500");
+        textF.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+
+        button = new JButton("OK");
+        JButton buttonClear = new JButton("Clear");
+        JButton openFileB = new JButton("UPLOAD FILE");
+
+        JPanel addDiffP = new JPanel();
         addDiffP.setLayout(new BoxLayout(addDiffP, BoxLayout.X_AXIS));
-        addFileP.setLayout(new BorderLayout());
-        addFileP.setBorder(new EmptyBorder(10, 0, 0, 0));
-
+        addDiffP.setBackground(COLOR_BRIGHT);
         addDiffP.add(textF);
-        addDiffP.add(Box.createHorizontalStrut(20));  // gap between text field and button
+        addDiffP.add(Box.createHorizontalStrut(10));
         addDiffP.add(button);
+
+        JPanel addFileP = new JPanel(new GridLayout(2, 1, 0, 5));
+        addFileP.setBackground(COLOR_BRIGHT);
+        addFileP.add(openFileB);
+        addFileP.add(buttonClear);
+
+        downInnerP.add(addDiffP);
+        downInnerP.add(Box.createVerticalStrut(15));
+        downInnerP.add(addFileP);
+
+        // ───── ACTIONS ─────
         button.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 cal.setF(Double.parseDouble(textF.getText()));
-                updategrid(grid,false);
+                updategrid(grid, false);
             }
         });
 
-
-        buttonclear.addActionListener(new ActionListener() {
+        buttonClear.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 cal.setF(Double.parseDouble(textF.getText()));
                 grid = new double[10][20];
-                updategrid(grid,true);
+                updategrid(grid, true);
             }
-        });
+        } );
 
         openFileB.addActionListener(new ActionListener() {
             @Override
@@ -180,15 +185,10 @@ public class Frame_UI extends JFrame {
             }
         });
 
-        addFileP.add(openFileB, BorderLayout.NORTH);
-        addFileP.add(buttonclear, BorderLayout.SOUTH);
-
-        downInnerP.add(addDiffP, BorderLayout.NORTH);
-        downInnerP.add(addFileP, BorderLayout.CENTER);
-
-        pRight.add(topInnerP, BorderLayout.NORTH);
-        pRight.add(rightMainPanel, BorderLayout.CENTER);
-        pRight.add(downInnerP, BorderLayout.SOUTH);
+        // ───── ADD TO MAIN PANEL ─────
+        pRight.add(topInnerP);
+        pRight.add(rightMainPanel);
+        pRight.add(downInnerP);
 
         return pRight;
     }
@@ -198,9 +198,7 @@ public class Frame_UI extends JFrame {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle("Select dept.txt File");
         fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-
         fileChooser.setAcceptAllFileFilterUsed(false);
-
         fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Text Files", "txt"));
         fileChooser.setCurrentDirectory(new File("src"));
 
@@ -232,7 +230,6 @@ public class Frame_UI extends JFrame {
                 flatData[i] = Double.parseDouble(parts[i]);
             }
 
-            // สร้าง grid 2 มิติ
             int rows = 10;
             int cols = 20;
             grid = new double[rows][cols];
@@ -247,20 +244,21 @@ public class Frame_UI extends JFrame {
                 }
             }
 
-            updategrid(grid,false);
+            updategrid(grid, false);
 
         } catch (Exception ex) {
             ex.printStackTrace();
             labelP.setText("Error reading file or parsing data.");
         }
     }
-    private  void updategrid(double [][] grid,boolean clear){
-        centerMainPanel.removeAll(); // ล้างของเก่า
-        if (!clear){
-            centerMainPanel.add(createTable(grid), BorderLayout.CENTER); // เพิ่มตารางใหม่
+
+    private void updategrid(double[][] grid, boolean clear) {
+        centerMainPanel.removeAll();
+        if (!clear) {
+            centerMainPanel.add(createTable(grid), BorderLayout.CENTER);
         }
-        centerMainPanel.revalidate(); // รีเฟรช layout
-        centerMainPanel.repaint();    // วาดใหม่
+        centerMainPanel.revalidate();
+        centerMainPanel.repaint();
     }
 
     public JPanel createTable(double[][] grid) {
@@ -276,29 +274,28 @@ public class Frame_UI extends JFrame {
                 double per = cal.CalP(value);
                 double vom = cal.Calvalum(value);
                 String perText = String.format("%.2f%%", per);
-                String vomText = String.format("%.2f",vom);
+                String vomText = String.format("%.2f", vom);
                 String percentUI = String.format("%.1f%%", per);
                 JLabel vumPer = new JLabel(percentUI);
                 JPanel cell = new JPanel();
                 cell.setPreferredSize(new Dimension(30, 30));
-                cell.setBorder(BorderFactory.createCompoundBorder(new LineBorder(Color.BLACK),new EmptyBorder(10,0,0,0)));
+                cell.setBorder(BorderFactory.createCompoundBorder(new LineBorder(COLOR_DARK), new EmptyBorder(10, 0, 0, 0)));
 
-                if (per <= 0){
-                    cell.setBackground(Color.red);
+                if (per <= 0) {
+                    cell.setBackground(COLOR_ALERT);
+                } else if (per < 50) {
+                    cell.setBackground(COLOR_WARNING);
+                } else {
+                    cell.setBackground(COLOR_SAFE);
                 }
-                else if(per < 50){
-                    cell.setBackground(Color.yellow);
-                }
-                else if(per >= 50){
-                    cell.setBackground(Color.GREEN);
-                }
+
                 int finalR = r;
                 int finalC = c;
                 cell.add(vumPer, BorderLayout.CENTER);
                 cell.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseEntered(MouseEvent e) {
-                        labelP.setText("Cell [" + finalR + "," + finalC + "] = " + perText + "Volum = " +vomText);
+                        labelP.setText("Cell [" + finalR + "," + finalC + "] = " + perText + " Volum = " + vomText);
                     }
 
                     @Override
@@ -314,7 +311,7 @@ public class Frame_UI extends JFrame {
         return tablePanel;
     }
 
-    // Main method for testing
+    // Main method
     public static void main(String[] args) {
         new Frame_UI();
     }
